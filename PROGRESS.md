@@ -11,7 +11,7 @@
 - **עדכונים:** "בדיקת עדכונים" בתחתית "שלי"; בדיקה אוטומטית לכל היותר פעם בשעה.
 
 ## סודות (שמות בלבד)
-`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`. הוגדרו על ידי בעל הריפו ב־31.12.2026, יחד עם Pages (Source: GitHub Actions). כל push ל־`main` מוציא Release ומעלה את גרסת הדפדפן.
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`. הוגדרו על ידי בעל הריפו ב־31.12.2026, יחד עם Pages (Source: GitHub Actions). push ל־`main` מוציא Release ומעלה את גרסת הדפדפן (לא כשהשתנו רק קובצי md; אז: `gh workflow run release.yml`). ‏1.0.5 יצאה ונבדקה: חתימה, 135 קבצים, והאתר החי https://ohavs.github.io/Fonts/ גם בלי רשת.
 
 ## פתוח
 - סנכרון בין הטלפון למחשב (Google + Firebase). כרגע כל מכשיר שומר לעצמו.
