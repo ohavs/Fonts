@@ -16,7 +16,9 @@ concurrency:
 jobs:
   phone:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,20 +28,28 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: cd android && ./gradlew --no-daemon :app:assembleDebug
+      - uses: actions/cache@v4 # the download takes anything between one minute and twenty
+        with:
+          path: /usr/local/lib/android/sdk/system-images/android-35
+          key: phone-35-google_apis
       - name: Virtual phone
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          I="system-images;android-35;google_apis;x86_64"
-          yes | sdkmanager --install "$I" emulator platform-tools >/dev/null
-          echo no | avdmanager create avd -n p -k "$I" -d pixel_7 --force
-          emulator -avd p -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 >/dev/null 2>&1 &
-          adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-          mkdir -p shots; node tools/check_phone.mjs shots 2>&1 | tee shots/log.txt; exit ${PIPESTATUS[0]}
+          mkdir -p "$ANDROID_AVD_HOME" shots; SM=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-35;google_apis;x86_64"
+          yes | $SM/sdkmanager emulator platform-tools "$I" > /dev/null
+          echo no | $SM/avdmanager create avd -n phone -k "$I" -d pixel_7 --force
+          export PATH=$ANDROID_HOME/platform-tools:$PATH; mkdir -p ~/.android; [ -f ~/.android/adbkey ] || adb keygen ~/.android/adbkey; adb start-server
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -accel on -gpu swiftshader_indirect -memory 4096 -cores 4 > emu.log 2>&1 &
+          for i in $(seq 1 90); do B=$(timeout 5 adb shell getprop sys.boot_completed 2>&1 | tr -d '\r'); [ "$B" = 1 ] && exit 0; sleep 3; done; tail -30 emu.log | tee shots/log.txt; exit 1
+      - name: Use the app
+        timeout-minutes: 8
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH; set -o pipefail
+          node tools/check_phone.mjs shots 2>&1 | tee shots/log.txt
       - if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd shots && git init -q -b lab-shots && git add -A && git -c user.name=lab -c user.email=lab@users.noreply.github.com commit -qm "Pictures of ${GITHUB_SHA::7}"
+          mkdir -p shots && cd shots && git init -q -b lab-shots && git add -A && git -c user.name=lab -c user.email=lab@users.noreply.github.com commit --allow-empty -qm "Pictures of ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" lab-shots
