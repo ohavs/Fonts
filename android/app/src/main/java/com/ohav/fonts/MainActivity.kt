@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
             val keys = i.getInsets(WindowInsetsCompat.Type.ime()).bottom
             v.setPadding(bars.left, 0, bars.right, keys)
             val d = resources.displayMetrics.density
-            insets = "document.documentElement.style.setProperty('--st','${bars.top / d}px');document.documentElement.style.setProperty('--sb','${(if (keys > 0) 0 else bars.bottom) / d}px')"
+            insets = "(e=>{if(e){e.style.setProperty('--st','${bars.top / d}px');e.style.setProperty('--sb','${(if (keys > 0) 0 else bars.bottom) / d}px')}})(document.documentElement)"
             sendInsets()
             WindowInsetsCompat.CONSUMED
         }
