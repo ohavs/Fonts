@@ -35,4 +35,4 @@ const code=()=>+(sh('dumpsys package com.ohav.fonts').match(/versionCode=(\d+)/)
 sh('cmd statusbar expand-notifications');await rest(1500);shot('notice');ok(sh('dumpsys notification --noredact').includes('1.0.2'),'a notification offers to open it');sh('cmd statusbar collapse');await rest(600);
 await again();ok(await p.evaluate(()=>window.Android.version())==='1.0.2','the page runs in 1.0.2');ok(JSON.stringify(await saved())===kept,'the saved font came through the update');shot('updated');p.ws.close();
 const crash=sh('logcat -d -b crash | head -30');ok(!crash.includes('com.ohav.fonts'),'no crash '+crash.slice(0,400));
-console.log(errs.length?errs.length+' problems':'all good');process.exit(errs.length?1:0);
+for(const e of errs)console.log('✗',e);console.log(errs.length?errs.length+' problems':'all good');process.exit(errs.length?1:0);
