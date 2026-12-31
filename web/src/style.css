@@ -26,7 +26,7 @@ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #deck .view{flex:1;align-self:stretch;will-change:transform,opacity}
 .stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(26px,3vh);padding:12px 22px;overflow:hidden;cursor:text}
 .big{text-align:center;max-width:100%;overflow-wrap:anywhere}
-.abc{text-align:center;line-height:1.42;color:#ffffffb8}.abc p{white-space:normal;text-wrap:balance}
+.abc{opacity:0;transition:opacity .3s;text-align:center;line-height:1.42;color:#ffffffb8}.abc.in{opacity:1}.abc p{white-space:normal;text-wrap:balance}
 #panel{position:relative;z-index:2;padding:4px 20px calc(var(--sb) + 20px);background:#000;width:100%;max-width:620px;margin-inline:auto}
 .wts{display:flex;justify-content:center;gap:6px}
 .wts button{width:52px;height:52px;border-radius:50%;font-size:29px;line-height:1;color:#ffffff9e;display:grid;place-items:center;overflow:hidden}

@@ -55,7 +55,10 @@ class MainActivity : ComponentActivity() {
             sendInsets()
             WindowInsetsCompat.CONSUMED
         }
-        onBackPressedDispatcher.addCallback(this) { if (web.canGoBack()) web.goBack() else moveTaskToBack(true) }
+        onBackPressedDispatcher.addCallback(this) {
+            // the page closes its top layer; with nothing open the app steps aside
+            web.evaluateJavascript("window.onBack?onBack():false") { if (it != "true") moveTaskToBack(true) }
+        }
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl("https://$HOST/www/index.html")
     }
 
