@@ -12,6 +12,9 @@ fun secret(env: String, key: String): String? = System.getenv(env)?.takeIf { it.
 // versionCode = CI run number. The app compares it with the latest release to update itself.
 val build = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
 
+// LAB=1: the shipped build for the virtual phone, with page debugging and updates from the lab's own server.
+val lab = System.getenv("LAB") == "1"
+
 android {
     namespace = "com.ohav.fonts"
     compileSdk = 36
@@ -23,6 +26,9 @@ android {
         versionCode = build
         versionName = "1.0.$build"
         buildConfigField("String", "REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: "ohavs/Fonts"}\"")
+        buildConfigField("String", "API", if (lab) "\"http://localhost:8099\"" else "\"https://api.github.com\"")
+        buildConfigField("boolean", "LAB", "$lab")
+        manifestPlaceholders["cleartext"] = "$lab"
     }
     signingConfigs {
         create("release") {
@@ -39,7 +45,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (lab) "debug" else "release")
         }
     }
     // the built page (npm run build) travels inside the app

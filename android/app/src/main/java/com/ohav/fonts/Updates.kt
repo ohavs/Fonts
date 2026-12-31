@@ -1,6 +1,9 @@
 package com.ohav.fonts
 
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -33,20 +36,22 @@ class Updates(private val context: Context) {
         readTimeout = 30_000
     }
 
-    /** Asks at most once an hour; [found] gets the name of a newer version. */
-    fun look(found: (String) -> Unit) {
+    /** Asks at most once an hour, or right away when a person [asked]. [found]: a newer version, "" when this is the newest, null when there was no answer. */
+    fun look(asked: Boolean, found: (String?) -> Unit) {
         val now = SystemClock.elapsedRealtime()
-        if (looked != 0L && now - looked < 3_600_000) return
+        if (!asked && looked != 0L && now - looked < 3_600_000) return
         looked = now
         work.execute {
             runCatching {
-                val json = JSONObject(open("https://api.github.com/repos/${BuildConfig.REPO}/releases/latest", "application/vnd.github+json").inputStream.bufferedReader().readText())
+                val answer = open("${BuildConfig.API}/repos/${BuildConfig.REPO}/releases/latest", "application/vnd.github+json")
+                if (answer.responseCode == 404) return@execute found("") // nothing was released yet
+                val json = JSONObject(answer.inputStream.bufferedReader().readText())
                 val tag = json.getString("tag_name").removePrefix("v")
-                if ((tag.substringAfterLast('.').toIntOrNull() ?: 0) <= BuildConfig.VERSION_CODE || !tag.matches(Regex("[0-9.]+"))) return@execute
+                if ((tag.substringAfterLast('.').toIntOrNull() ?: 0) <= BuildConfig.VERSION_CODE || !tag.matches(Regex("[0-9.]+"))) return@execute found("")
                 val files = json.getJSONArray("assets")
                 apk = (0 until files.length()).map { files.getJSONObject(it) }.first { it.getString("name").endsWith(".apk") }.getString("browser_download_url")
                 found(tag)
-            }.onFailure { looked = 0 }
+            }.onFailure { looked = 0; found(null) }
         }
     }
 
@@ -82,6 +87,20 @@ class Updates(private val context: Context) {
     }
 
     private fun say(text: String) = Handler(Looper.getMainLooper()).post { Toast.makeText(context, text, Toast.LENGTH_LONG).show() }
+}
+
+/** An update closes the app without a way back in, so the new version leaves a notification that opens it. */
+class Updated : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val notes = context.getSystemService(NotificationManager::class.java)
+        if (!notes.areNotificationsEnabled()) return
+        val open = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+        notes.createNotificationChannel(NotificationChannel("updates", "עדכונים", NotificationManager.IMPORTANCE_DEFAULT))
+        notes.notify(1, Notification.Builder(context, "updates").setSmallIcon(R.drawable.ic_note)
+            .setContentTitle("גרסה ${BuildConfig.VERSION_NAME} מוכנה").setContentText("לחיצה פותחת את האפליקציה")
+            .setContentIntent(PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).build())
+    }
 }
 
 class InstallResult : BroadcastReceiver() {

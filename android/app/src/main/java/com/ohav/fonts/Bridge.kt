@@ -1,6 +1,5 @@
 package com.ohav.fonts
 
-import android.app.Activity
 import android.content.ContentValues
 import android.content.Intent
 import android.os.Environment
@@ -12,7 +11,7 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 /** What the page may ask of the phone. */
-class Bridge(private val activity: Activity, private val updates: Updates) {
+class Bridge(private val activity: MainActivity) {
     private fun clean(name: String) = name.replace(Regex("[^A-Za-z0-9._-]"), "").trimStart('.').ifEmpty { "font.ttf" }
 
     /** Puts a finished file in Downloads/Fonts. Returns where it went, or nothing when it failed. */
@@ -53,5 +52,8 @@ class Bridge(private val activity: Activity, private val updates: Updates) {
     fun version(): String = BuildConfig.VERSION_NAME
 
     @JavascriptInterface
-    fun install() = updates.install(activity)
+    fun check() { activity.runOnUiThread { activity.look(true) } }
+
+    @JavascriptInterface
+    fun install() { activity.runOnUiThread { activity.install() } }
 }

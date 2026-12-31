@@ -27,7 +27,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: cd android && ./gradlew --no-daemon :app:assembleDebug
+      - name: The shipped build, twice, so that one can update to the other
+        env: { LAB: 1 }
+        run: |
+          cd android; for v in 1 2; do BUILD_NUMBER=$v ./gradlew --no-daemon -q :app:assembleRelease; cp app/build/outputs/apk/release/app-release.apk ../v$v.apk; done
       - uses: actions/cache@v4 # the download takes anything between one minute and twenty
         with:
           path: /usr/local/lib/android/sdk/system-images/android-35
@@ -46,7 +49,7 @@ jobs:
         timeout-minutes: 8
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH; set -o pipefail
-          node tools/check_phone.mjs shots 2>&1 | tee shots/log.txt
+          node tools/check_phone.mjs shots v1.apk v2.apk 2>&1 | tee shots/log.txt
       - if: always()
         env:
           GH_TOKEN: ${{ github.token }}

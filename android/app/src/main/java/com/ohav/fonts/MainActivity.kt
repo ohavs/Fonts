@@ -1,7 +1,11 @@
 package com.ohav.fonts
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationManager
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -9,6 +13,7 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -25,7 +30,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG || BuildConfig.LAB)
         val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         web = WebView(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -42,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.host != HOST
                 override fun onPageFinished(view: WebView, url: String) { sendInsets(); look() }
             }
-            addJavascriptInterface(Bridge(this@MainActivity, updates), "Android")
+            addJavascriptInterface(Bridge(this@MainActivity), "Android")
         }
         val box = FrameLayout(this).apply { setBackgroundColor(Color.BLACK); addView(web) }
         setContentView(box)
@@ -63,9 +68,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun sendInsets() { if (insets.isNotEmpty()) web.evaluateJavascript(insets, null) }
-    private fun look() = updates.look { v -> runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.onUpdate&&onUpdate('$v')", null) } }
+    fun look(asked: Boolean = false) = updates.look(asked) { v ->
+        val name = if (v == null) "null" else "'$v'"
+        runOnUiThread { if (!isDestroyed) web.evaluateJavascript("window.onUpdate&&onUpdate($name,$asked)", null) }
+    }
 
-    override fun onStart() { super.onStart(); look() }
+    // the notification that opens the new version needs a yes first; the update goes on either way
+    private val notes = registerForActivityResult(ActivityResultContracts.RequestPermission()) { updates.install(this) }
+    fun install() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notes.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else updates.install(this)
+    }
+
+    override fun onStart() { super.onStart(); getSystemService(NotificationManager::class.java).cancelAll(); look() }
     override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
     override fun onDestroy() { web.destroy(); super.onDestroy() }
 
