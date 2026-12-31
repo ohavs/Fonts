@@ -5,10 +5,11 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png">
 </head><body>
 <div id="home">
- <header><nav id="tabs"><button data-t="all" aria-pressed="true">פונטים</button><button data-t="mine" aria-pressed="false">שלי</button></nav><button class="ib" id="type" aria-label="הטקסט שמוצג"></button></header>
+ <header><nav id="tabs"><button data-t="all" aria-pressed="true">פונטים</button><button data-t="mine" aria-pressed="false">שלי</button></nav><div class="hb"><button class="ib" id="type" aria-label="הטקסט שמוצג"></button><button class="ib" id="lay"></button></div></header>
+ <main id="names" aria-label="שמות הפונטים" hidden></main>
  <main id="deck" tabindex="0" aria-label="משפחות הפונטים"></main>
  <button class="ib turn" data-d="-1" aria-label="הפונט הקודם"></button><button class="ib turn" data-d="1" aria-label="הפונט הבא"></button>
- <div id="panel"><div class="wts" id="wts" role="group" aria-label="משקל"></div><div class="act"><button class="btn glass" id="shape">לעצב</button><button class="btn" id="get">הורדה</button></div></div>
+ <div id="panel"><div id="ticks" aria-hidden="true"></div><div class="wts" id="wts" role="group" aria-label="משקל"></div><div class="act"><button class="btn glass" id="shape">לעצב</button><button class="btn" id="get">הורדה</button></div></div>
  <main id="mine" hidden></main>
 </div>
 <div id="layers"></div><div id="toast" role="status" aria-live="polite"></div>
