@@ -27,7 +27,8 @@ await p.click('[data-a=vers]');await rest(800);await shot('versions');const v=(a
 await p.click('.vers button:last-child');await rest(900);const it=(await items())[0];ok(Object.keys(it.e).length===0&&Object.keys(it.alt).length===0,'back to the first version');ok(it.v.length>=v,'no version was lost');await shot('restored');
 await p.click('[data-a=undo]');await rest(500);ok(Object.keys((await items())[0].e).length>0,'undo after going back');
 await p.click('[data-a=name]');await rest();await p.fill('[data-f=he]','מגדל');await shot('name');await p.keyboard.press('Enter');await rest(500);ok((await items())[0].name==='מגדל'&&(await items())[0].en==='Mgdl','renamed '+(await items())[0].en);
-await p.goBack();await rest(700);ok(await p.isVisible('#mine .card'),'back button leads to my fonts');await shot('mine');
+await p.evaluate(()=>{const big=document.querySelector('.editor .big');window.bare=0;const look=()=>{if(!big.isConnected)return;if(![...document.fonts].some(f=>f.family.replace(/"/g,'')===big.style.fontFamily.replace(/"/g,'')))window.bare++;requestAnimationFrame(look)};look()});
+await p.goBack();await rest(700);ok(await p.isVisible('#mine .card'),'back button leads to my fonts');ok(await p.evaluate(()=>window.bare)===0,'the word keeps its font while the editor closes');await shot('mine');
 await p.reload();await rest(900);ok(await p.isVisible('#mine .card'),'still there after reopening');
 await p.click('#mine .card');await rest(700);await p.click('[data-a=name]');await rest();await p.click('[data-a=twin]');await rest(1100);ok((await items()).length===2,'copied');
 await p.click('[data-a=name]');await rest();await p.click('[data-a=drop]');await rest(900);ok((await items()).length===1,'deleted');await shot('deleted');await p.click('#toast button');await rest(400);ok((await items()).length===2,'delete undone');
