@@ -39,6 +39,10 @@ jobs:
       - run: npm ci
       - run: pip install fonttools brotli opentype-sanitizer uharfbuzz
       - run: npm run fonts && python3 tools/check_fonts.py dist-fonts
+      - name: No broken letters at any slider position
+        run: |
+          pids=(); for k in s w,R sp,H sl,c; do node tools/check_shapes.mjs $k & pids+=($!); done
+          for p in "${pids[@]}"; do wait $p; done
       - run: cd dist-fonts && zip -qr ../Fonts.zip . -x '*.zip'
       - uses: actions/upload-artifact@v4
         with: { name: fonts, path: Fonts.zip }

@@ -35,28 +35,32 @@ add('X',580,0,0,(g,W)=>{const e=dx(g,W-g.s,g.C);return[g.S([[e,g.C],[W-e,0]],{c0
 add('Y',570,0,0,(g,W)=>[g.S([[dx(g),g.C],[W/2,g.C*.40],[W/2,0]],{c0:'h'}),g.S([[W-dx(g),g.C],[W/2,g.C*.40]],{c0:'h',butt:'1',c1:'v'})]);
 add('Z',530,1,1,(g,W)=>[g.S([[g.h*.2,g.C-g.b/2],[W,g.C-g.b/2]]),g.S([[0,g.B],[W,g.B]]),g.S([[W-dx(g,W-g.s,g.C),g.C],[dx(g,W-g.s,g.C),0]],{c0:'h',c1:'h',butt:'01'})],'C');
 // lowercase
-const T=g=>g.X-g.b/2,arch=(g,x0,x1)=>g.S([[x0,g.X*.5],[x0,T(g),g.Rx],[x1,T(g),g.Rx],[x1,0]],{butt:'0'}),stem=(g,x,a,b)=>g.S([[x,a],[x,b]]);
+const T=g=>g.X-g.b/2;
+// in heavy weights a round corner barely clears its stem and leaves a tiny step: close it. A deep notch stays.
+const flush=(g,x,dir,y,r=g.Rx)=>{const t=(r-g.s)/r;return t>0&&r*(1-Math.sqrt(1-t*t))<g.X*.05?g.S([[x,y],[x+dir*(r-g.h),y]],{butt:'01'}):''};
+const bowl=(g,W,side)=>{const x=side<0?g.h:W-g.h;return[box(g,g.h,W-g.h,g.B,T(g),g.Rx),flush(g,x,-side,T(g)),flush(g,x,-side,g.B)]};
+const arch=(g,x0,x1,first=1)=>g.S([[x0,g.X*.5],[x0,T(g),g.Rx],[x1,T(g),g.Rx],[x1,0]],{butt:'0'})+(first?flush(g,x0,1,T(g)):''),stem=(g,x,a,b)=>g.S([[x,a],[x,b]]);
 add('a',500,1,3,(g,W,X)=>[g.S([[W*.13,T(g)],[X,T(g),g.rx],[X,0]]),g.S([[X,g.X*.57],[g.h,g.X*.57,g.rx],[g.h,g.B,g.rx],[X,g.B]],{butt:'01'})],'X');
-add('b',540,3,2,(g,W,X)=>[stem(g,g.h,0,g.C),box(g,g.h,X,g.B,T(g),g.Rx)]);
+add('b',540,3,2,(g,W,X)=>[stem(g,g.h,0,g.C),...bowl(g,W,-1)]);
 add('c',480,2,1,(g,W)=>cs(g,W,g.X,g.Rx,.68,.32));
-add('d',540,2,3,(g,W,X)=>[stem(g,X,0,g.C),box(g,g.h,X,g.B,T(g),g.Rx)]);
+add('d',540,2,3,(g,W,X)=>[stem(g,X,0,g.C),...bowl(g,W,1)]);
 add('e',515,2,1,(g,W,X)=>[g.S([[W*.90,g.B],[g.h,g.B,g.Rx],[g.h,T(g),g.Rx],[X,T(g),g.Rx],[X,g.X*.49],[g.h,g.X*.49]],{butt:'1'})],'X');
 add('f',310,0,0,(g,W)=>[g.S([[W,g.C-g.b/2],[W*.42,g.C-g.b/2,g.rx],[W*.42,0]]),g.S([[0,T(g)],[W*.94,T(g)]])]);
-add('g',540,2,3,(g,W,X)=>[box(g,g.h,X,g.B,T(g),g.Rx),g.S([[X,g.X],[X,g.Dl,g.Rx],[W*.12,g.Dl]])]);
+add('g',540,2,3,(g,W,X)=>[box(g,g.h,X,g.B,T(g),g.Rx),flush(g,X,-1,T(g)),g.S([[X,g.X],[X,g.Dl,g.Rx],[W*.12,g.Dl]])]);
 add('h',530,3,3,(g,W,X)=>[stem(g,g.h,0,g.C),arch(g,g.h,X)]);
 add('i',0,3,3,(g)=>[stem(g,g.h,0,g.X),g.S([[g.h,g.dot],[g.h,g.dot+Math.max(g.b,g.s*.75)]])]);LAT.i[5]=g=>g.s;
 add('j',0,1,3,(g,W,X)=>[g.S([[X,g.X],[X,g.Dl,g.rx],[0,g.Dl]]),g.S([[X,g.dot],[X,g.dot+Math.max(g.b,g.s*.75)]])]);LAT.j[5]=g=>g.s+60*g.w;
 add('k',500,3,0,(g,W)=>[stem(g,g.h,0,g.C),g.S([[W-dx(g,W-g.s,g.X*.66),g.X],[g.h,g.X*.30]],{c0:'h',c1:'v',butt:'1'}),g.S([[W-dx(g)*1.05,0],[W*.42,g.X*.58]],{c0:'h',butt:'1',t:.98})]);
 add('l',0,3,3,(g)=>[stem(g,g.h,0,g.C)]);LAT.l[5]=g=>g.s;
-add('m',800,3,3,(g,W,X)=>[stem(g,g.h,0,g.X),arch(g,g.h,W/2),arch(g,W/2,X)]);
+add('m',800,3,3,(g,W,X)=>[stem(g,g.h,0,g.X),arch(g,g.h,W/2),arch(g,W/2,X,0)]);
 add('n',530,3,3,(g,W,X)=>[stem(g,g.h,0,g.X),arch(g,g.h,X)]);
 add('o',540,2,2,(g,W,X)=>[box(g,g.h,X,g.B,T(g),g.Rx)]);
-add('p',540,3,2,(g,W,X)=>[stem(g,g.h,g.Dl-g.b/2,g.X),box(g,g.h,X,g.B,T(g),g.Rx)]);
-add('q',540,2,3,(g,W,X)=>[stem(g,X,g.Dl-g.b/2,g.X),box(g,g.h,X,g.B,T(g),g.Rx)]);
-add('r',330,3,0,(g,W)=>[stem(g,g.h,0,g.X),g.S([[g.h,g.X*.5],[g.h,T(g),g.Rx],[W,T(g)]],{butt:'0'})]);
+add('p',540,3,2,(g,W,X)=>[stem(g,g.h,g.Dl-g.b/2,g.X),...bowl(g,W,-1)]);
+add('q',540,2,3,(g,W,X)=>[stem(g,X,g.Dl-g.b/2,g.X),...bowl(g,W,1)]);
+add('r',330,3,0,(g,W)=>[stem(g,g.h,0,g.X),g.S([[g.h,g.X*.5],[g.h,T(g),g.Rx],[W,T(g)]],{butt:'0'}),flush(g,g.h,1,T(g))]);
 add('s',465,1,1,(g,W)=>ess(g,W,g.X,g.Rx,.5),'X');
 add('t',330,0,0,(g,W)=>[g.S([[W*.42,g.X*1.27],[W*.42,g.B,g.rx],[W,g.B]]),g.S([[0,T(g)],[W*.94,T(g)]])]);
-add('u',530,3,3,(g,W,X)=>[stem(g,X,0,g.X),g.S([[g.h,g.X],[g.h,g.B,g.Rx],[X,g.B,g.Rx],[X,g.X*.5]],{butt:'1'})]);
+add('u',530,3,3,(g,W,X)=>[stem(g,X,0,g.X),g.S([[g.h,g.X],[g.h,g.B,g.Rx],[X,g.B,g.Rx],[X,g.X*.5]],{butt:'1'}),flush(g,X,-1,g.B)]);
 add('v',490,0,0,(g,W)=>vee(g,W,g.X,0));
 add('w',750,0,0,(g,W)=>[[0,.5],[.5,1]].flatMap(([a,b])=>{const w=W*(b-a)+g.h*.9,x=a?W-w:0;return a?[g.shift(()=>vee(g,w,g.X,0),x)]:vee(g,w,g.X,0)}));
 add('x',490,0,0,(g,W)=>{const e=dx(g,W-g.s,g.X);return[g.S([[e,g.X],[W-e,0]],{c0:'h',c1:'h'}),g.S([[W-e,g.X],[e,0]],{c0:'h',c1:'h'})]});
@@ -76,7 +80,7 @@ add('9',545,2,2,(g,W,X)=>[g.S([[g.h,g.C*.24],[g.h,g.B,g.Rc],[X,g.B,g.Rc],[X,g.C-
 // other shapes of the same character
 export const LAT_ALT={};
 const alt=(k,w,l,r,fn,three,wf)=>(LAT_ALT[k]=LAT_ALT[k]||[]).push([w,l,r,fn,three,wf]);
-alt('a',540,2,3,(g,W,X)=>[stem(g,X,0,g.X),box(g,g.h,X,g.B,T(g),g.Rx)]);
+alt('a',540,2,3,(g,W,X)=>[stem(g,X,0,g.X),...bowl(g,W,1)]);
 alt('y',530,3,3,(g,W,X)=>[g.S([[g.h,g.X],[g.h,g.B,g.Rx],[X,g.B,g.Rx],[X,g.X*.5]],{butt:'1'}),g.S([[X,g.X],[X,g.Dl,g.Rx],[W*.12,g.Dl]])]);
 alt('t',350,0,1,(g,W)=>[g.S([[W/2,g.X*1.27],[W/2,0]]),g.S([[0,T(g)],[W,T(g)]])]);
 alt('0',550,2,2,(g,W,X)=>[box(g,g.h,X,g.B,g.C-g.b/2,g.Rc),g.S([[W/2,g.C*.5-g.b*.5],[W/2,g.C*.5+g.b*.5]],{t:Math.min(1,(W-2*g.s)*.42/g.s)})]);
