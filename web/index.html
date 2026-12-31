@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Fonts</title><meta name="theme-color" content="#000000"><meta name="description" content="פונטים בעברית עם אנגלית, מספרים וניקוד: לבחור, לעצב ולהוריד">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png">
+</head><body>
+<div id="home">
+ <header><nav id="tabs"><button data-t="all" aria-pressed="true">פונטים</button><button data-t="mine" aria-pressed="false">שלי</button></nav><button class="ib" id="type" aria-label="הטקסט שמוצג"></button></header>
+ <main id="deck" tabindex="0" aria-label="משפחות הפונטים"></main>
+ <button class="ib turn" data-d="-1" aria-label="הפונט הקודם"></button><button class="ib turn" data-d="1" aria-label="הפונט הבא"></button>
+ <div id="panel"><div class="wts" id="wts" role="group" aria-label="משקל"></div><div class="act"><button class="btn glass" id="shape">לעצב</button><button class="btn" id="get">הורדה</button></div></div>
+ <main id="mine" hidden></main>
+</div>
+<div id="layers"></div><div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/main.js"></script></body></html>

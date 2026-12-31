@@ -64,17 +64,21 @@
 
 <!-- ===== PROJECT SECTION — intentional. When syncing from the global CLAUDE.md, replace ONLY the text above this line. ===== -->
 
-## פרויקט: Pixel Forge Studio
-אפליקציית Android (Kotlin + Compose) לטלפון, עם שני סטודיו **נפרדים**: Watch Faces (ל-Galaxy Watch Ultra, Watch Face Format) ו-Widgets לטלפון (בהמשך). השראה: סרטון TikTok של "Widget Studio" — עורך עם תצוגה חיה, לשוניות Add/Layers/Style/Motion/Widget, אפקטים חיים, ערכות עיצוב.
+## פרויקט: Fonts
+אפליקציה שבה מנוע משלנו מצייר פונטים בעברית, עם אנגלית, מספרים, סימנים וניקוד תואמים, ומוציא קבצים מוכנים. אנדרואיד הוא המוצר הראשי; אותו קוד בדיוק רץ גם בדפדפן.
 
-### פרוטוקול סשן
-1. בתחילת סשן: לקרוא `PROGRESS.md` ואת `docs/ROADMAP.md` (השלב הראשון שלא ✅).
-2. שלב אחד בכל פעם. אין Android SDK בקונטיינר: CI הוא ה-build האמיתי (push ל-main → `release.yml` → Release `v1.0.<run>`).
-3. סיום שלב: CI ירוק → Release → לסמן ✅ ב-ROADMAP, לעדכן `PROGRESS.md` → "זה הזמן ל-/clear".
+### מבנה
+- `engine/` המנוע (JS טהור, בלי DOM): `pen.js` קו, `hebrew.js`/`latin.js`/`signs.js`/`marks.js` האותיות, `styles.js` עשר המשפחות והמחוונים, `face.js` מידות, `outline.js` מיזוג קווי מתאר (PathKit), `space.js` ריווח ומיקום ניקוד, `font.js` כתיבת TTF/OTF/WOFF2, `pack.js` קבצים להורדה ו־ZIP.
+- `web/` הממשק (Vite, בלי ספריות). המנוע רץ ב־worker. הממשק כתוב בפונט "קו" שלנו (`web/src/ui`).
+- `android/` מעטפת דקה: WebView שמציג את `dist`, שמירה ל־Downloads/Fonts, שיתוף, ועדכון עצמי מ־GitHub Releases.
+- `tools/` בנייה ובדיקות.
+
+### פקודות
+- `npm run build` ← `dist`. ‏`npm run check` עובר על האפליקציה כמו אדם. ‏`npm run fonts && python3 tools/check_fonts.py dist-fonts` בונה ובודק את כל הקבצים.
+- push ל־`main` מוציא גרסה (`release.yml`). push לענף `lab` פותח את האפליקציה בטלפון וירטואלי, והתמונות והלוג בענף `lab-shots`.
 
 ### החלטות
-- מפתח ה-AI **לא** נכנס ל-APK (הריפו והריליסים ציבוריים — כל אחד היה מחלץ אותו ומכלה את המכסה). המשתמש מזין אותו במסך ההגדרות; נשמר מקומית. `AI_API_KEY` ב-Secrets — לשימוש בכלי CI בלבד.
-- המכסה החינמית: כל קריאת AI עוברת דרך מונה יומי עם תקרה ניתנת לשינוי בהגדרות; עדיפות לקאש ולספריות חינמיות (Google Fonts, Material Symbols, SVG פתוחים) לפני AI.
-- חתימה: `KEYSTORE_BASE64` + `KEYSTORE_PASSWORD` (alias קבוע `pixelforge`).
-- עיצוב ווידג'טים: מודרני בלבד. לא שעון לוחות מתהפכים (flip clock), לא מתכת מוברשת, ולא שום דבר שמזכיר אנדרואיד ישן. כל ווידג'ט בקטגוריה לפי מה שהוא מראה.
-- קו העיצוב (אושר 30.12.2026): משפחות עם חומר, אור ועומק משלהן, כמו זכוכית, נקודות ועשר המשפחות שבגלריה (`tools/studio/gallery/`). פוסטר הוצאה (30.12.2026) ולא חוזרת, צורות הכי פחות אהובה. משפחה חדשה מוצגת קודם ב־artifact, ורק מה שאושר נכנס לקוד.
+- **לא** להעתיק קווי מתאר מפונטים אחרים. פונטים מסחריים משמשים רק למדידה ולטעם, ולא נכנסים לריפו.
+- הטעם: בלי עברית סריפית "יוקרתית". Karantina, Heebo, Assistant, Galil, Discovery, Leon.
+- שינוי במנוע משנה גם פונטים שהמשתמש כבר שמר (נשמר מתכון, לא קובץ). לא לשנות משמעות של מחוון קיים; להוסיף חדש.
+- חתימה: `KEYSTORE_BASE64` + `KEYSTORE_PASSWORD`, ‏alias קבוע `fonts`. אותו מפתח לתמיד, אחרת העדכון העצמי נשבר.

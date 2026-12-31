@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist }
+      - name: Walk through the app
+        run: |
+          node tools/check_app.mjs phone 412 892 & a=$!
+          node tools/check_app.mjs desk 1280 800 & b=$!
+          wait $a && wait $b
+
+  fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: pip install fonttools brotli opentype-sanitizer uharfbuzz
+      - run: npm run fonts && python3 tools/check_fonts.py dist-fonts
+      - run: cd dist-fonts && zip -qr ../Fonts.zip . -x '*.zip'
+      - uses: actions/upload-artifact@v4
+        with: { name: fonts, path: Fonts.zip }
+
+  apk:
+    needs: [app, fonts]
+    runs-on: ubuntu-latest
+    env:
+      KEYS: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    steps:
+      - if: env.KEYS != 'true'
+        run: echo "::notice::KEYSTORE_BASE64 and KEYSTORE_PASSWORD are not set yet, so no app was released"
+      - if: env.KEYS == 'true'
+        uses: actions/checkout@v4
+      - if: env.KEYS == 'true'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - if: env.KEYS == 'true'
+        uses: gradle/actions/setup-gradle@v4
+      - if: env.KEYS == 'true'
+        uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - if: env.KEYS == 'true'
+        uses: actions/download-artifact@v4
+        with: { name: fonts }
+      - if: env.KEYS == 'true'
+        name: Build the signed app
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          KEYSTORE_FILE: release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          printf %s "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > android/release.jks
+          export KEYSTORE_PASSWORD="$(printf %s "$KEYSTORE_PASSWORD" | tr -d ' \r\n')"
+          cd android && ./gradlew --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../fonts.apk
+          rm release.jks
+      - if: env.KEYS == 'true'
+        name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" fonts.apk Fonts.zip --target "$GITHUB_SHA" \
+            --title "Fonts 1.0.${{ github.run_number }}" --notes "$(git log -1 --pretty=%s)" --latest
+
+  web:
+    needs: app
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: { name: github-pages }
+    steps:
+      - id: on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then echo "pages=1" >> "$GITHUB_OUTPUT"; else echo "::notice::GitHub Pages is off, so the browser version was not deployed"; fi
+      - if: steps.on.outputs.pages
+        uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - if: steps.on.outputs.pages
+        uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - if: steps.on.outputs.pages
+        uses: actions/deploy-pages@v4

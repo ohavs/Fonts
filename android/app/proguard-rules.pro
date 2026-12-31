@@ -1,0 +1,1 @@
+-keepclassmembers class com.ohav.fonts.Bridge { @android.webkit.JavascriptInterface <methods>; }

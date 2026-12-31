@@ -1,0 +1,12 @@
+// The icon is drawn by the engine too: node tools/build_icon.mjs
+import{kit}from'./kit.js';import{face}from'../engine/face.js';import{style}from'../engine/styles.js';import{merge,svgPath,bounds,map}from'../engine/outline.js';import{chromium}from'playwright-core';import{writeFileSync,mkdirSync}from'node:fs';
+await kit();const F=face({...style({base:'kaved',e:{w:.12}},900)}),cs=merge(F.glyph('א').d),b=bounds(cs),put=(size,s,cx=size/2,cy=size/2)=>svgPath(cs.map(c=>map(c,(x,y)=>[cx+(x-(b[0]+b[2])/2)*s,cy-(y-(b[1]+b[3])/2)*s])));
+const glow='<radialGradient id="g" cx=".5" cy="0" r="1.05"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".5" stop-color="#d6331c"/><stop offset="1" stop-color="#5c0f1c"/></radialGradient>';
+const svg=(r,s)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>${glow}</defs><rect width="512" height="512" rx="${r}" fill="url(#g)"/><path d="${put(512,s)}" fill="#fff"/></svg>`;
+writeFileSync('web/public/icon.svg',svg(122,.48));const br=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),p=await br.newPage();
+for(const[f,z,r,s]of[['icon-192.png',192,122,.48],['icon-512.png',512,122,.48],['icon-mask.png',512,0,.38]]){await p.setViewportSize({width:z,height:z});await p.setContent(`<body style="margin:0">${svg(r,s)}`);await p.screenshot({path:'web/public/'+f,omitBackground:true})}await br.close();
+// Android: background gradient and the letter as vector drawables
+const R='android/app/src/main/res/';for(const d of['drawable','mipmap-anydpi-v26','values'])mkdirSync(R+d,{recursive:true});
+writeFileSync(R+'drawable/ic_letter.xml',`<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFFFF" android:pathData="${put(108,.078)}"/></vector>\n`);
+writeFileSync(R+'drawable/ic_glow.xml',`<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:type="radial" android:centerX="0.5" android:centerY="0.1" android:gradientRadius="100%p" android:startColor="#FF7A3D" android:centerColor="#D6331C" android:endColor="#5C0F1C"/></shape>\n`);
+writeFileSync(R+'mipmap-anydpi-v26/ic_launcher.xml',`<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/ic_glow"/><foreground android:drawable="@drawable/ic_letter"/><monochrome android:drawable="@drawable/ic_letter"/></adaptive-icon>\n`);

@@ -4,7 +4,7 @@ import{merge,bounds,map}from'./outline.js';
 import{heart,kernPairs}from'./space.js';
 export const CLASSES=['low','side','holam','shin','sin','roof'];
 const OPEN='וזיגנךר';
-export function draw(st,o={}){const F=face(st),{g,sl}=F,G={},order=[],want=o.chars?new Set([...o.chars,' ']):null,d=g.d;
+export function draw(st,o={}){const F=face(st),{g,sl}=F,G={},order=[],want=o.chars?new Set([...o.chars,...' החםnHh08']):null,d=g.d;
   const put=(k,v)=>{G[k]=v;order.push(k)};
   for(const ch of CHARS){if(want&&!want.has(ch))continue;const q=F.glyph(ch);if(!q)continue;
     const cs=q.parts?q.parts.flatMap(([p,x])=>merge(p.d,x)):merge(q.d,q.x);put(ch,{cs,w:q.w,u:ch.codePointAt(0),mark:q.mark,ink:q.x,W:q.W})}
@@ -24,7 +24,7 @@ export function draw(st,o={}){const F=face(st),{g,sl}=F,G={},order=[],want=o.cha
     const grow=Math.max(0,-(h.x-h.r-Math.max(6,q.ink*.6))),dot=merge(g.dotAt(h.x+grow,h.y,h.r));
     put(ch+'\u05BC',{cs:[...q.cs.map(c=>map(c,(x,y)=>[x+grow,y])),...dot],w:q.w+grow,u,lig:[ch,'\u05BC'],ink:q.ink});anchors(ch+'\u05BC',ch)}
   const kern=[];if(!o.fast){const has=s=>[...s].filter(c=>G[c]),cap=g.H*.20,base={y0:0,cap,pull:.62,max:Math.min(90,g.H*.13)*(.5+.5*Math.min(1,g.w)),min:Math.max(14,Math.min(G['ה'].ink*1.15,g.H*.05))};
-    const heb=[...LETTERS,...LETTERS.map(c=>c+'\u05BC').filter(c=>G[c]&&!'וי'.includes(c[0]))];
+    const heb=[...LETTERS.filter(c=>G[c]),...LETTERS.map(c=>c+'\u05BC').filter(c=>G[c]&&!'וי'.includes(c[0]))];
     kern.push(...kernPairs(G,heb,[['ה','ה'],['ח','ח'],['ם','ה']],{...base,y0:g.D,y1:g.A}).map(([l,r,k])=>({l,r,k,rtl:1})));
     const lat=has('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,-’'),dig=has('0123456789.,-/%');
     kern.push(...kernPairs(G,lat,[['n','n'],['H','H'],['n','h']],{...base,y0:g.Dl-g.b/2,y1:g.C,skip:7}).map(([l,r,k])=>({l,r,k})));

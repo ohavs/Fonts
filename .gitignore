@@ -10,3 +10,4 @@ android/app/src/main/assets/www/
 keystore.properties
 *.apk
 __pycache__/
+dist-fonts/

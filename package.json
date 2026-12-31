@@ -1,1 +1,20 @@
-{"name":"fonts","private":true,"version":"1.0.0","type":"module","dependencies":{"brotli-wasm":"^3.0.1","pathkit-wasm":"^1.0.0"},"devDependencies":{"playwright-core":"^1.66.1","vite":"^8.4.6"}}
+{
+ "name": "fonts",
+ "private": true,
+ "version": "1.0.0",
+ "type": "module",
+ "dependencies": {
+  "brotli-wasm": "^3.0.1",
+  "pathkit-wasm": "^1.0.0"
+ },
+ "devDependencies": {
+  "playwright-core": "^1.66.1",
+  "vite": "^8.4.6"
+ },
+ "scripts": {
+  "dev": "vite",
+  "fonts": "node tools/build_fonts.mjs dist-fonts",
+  "build": "vite build",
+  "check": "node tools/check_app.mjs"
+ }
+}
