@@ -1,13 +1,13 @@
 // style -> every glyph as a finished outline, with anchors for the vowel points
 import{face,CHARS,LETTERS,MARKS,DAGESH}from'./face.js';
-import{merge,bounds,map}from'./outline.js';
+import{merge,bounds,map,finish}from'./outline.js';
 import{heart,kernPairs}from'./space.js';
 export const CLASSES=['low','side','holam','shin','sin','roof'];
 const OPEN='וזיגנךר';
 export function draw(st,o={}){const F=face(st),{g,sl}=F,G={},order=[],want=o.chars?new Set([...o.chars,...' החםnHh08']):null,d=g.d;
   const put=(k,v)=>{G[k]=v;order.push(k)};
   for(const ch of CHARS){if(want&&!want.has(ch))continue;const q=F.glyph(ch);if(!q)continue;
-    const cs=q.parts?q.parts.flatMap(([p,x])=>merge(p.d,x)):merge(q.d,q.x);put(ch,{cs,w:q.w,u:ch.codePointAt(0),mark:q.mark,ink:q.x,W:q.W})}
+    const F2=q.parts?q.parts.map(([p,x])=>finish(p,x,st)):[q.mark?{cs:merge(q.d,q.x)}:finish(q,q.x,st)],cs=F2.flatMap(f=>f.cs);put(ch,{cs,solid:F2.flatMap(f=>f.solid||f.cs),w:q.w,u:ch.codePointAt(0),mark:q.mark,ink:q.x,W:q.W})}
   const gapL=Math.max(d*.62,g.H*.075),gapU=Math.max(d*.45,g.H*.06);
   const anchors=(k,ch)=>{const q=G[k],b=bounds(q.cs);if(!b)return;const c=(b[0]+b[2])/2,tall=ch==='ל'?g.H:Math.min(g.H,b[3]);let low=c,y=-gapL;
     if(ch==='ק'){const x=b[0]+g.s+g.H*.03,room=b[2]-x;low=x+room/2;if(room<d*2.5){low=c;y=g.D-gapL*.7}}else if(ch==='ך'){low=b[0]+(b[2]-g.s-b[0])*.46;y=g.H*.55}else if(ch==='ן'||ch==='ף'||ch==='ץ')y=-gapL;
@@ -17,9 +17,9 @@ export function draw(st,o={}){const F=face(st),{g,sl}=F,G={},order=[],want=o.cha
   for(const ch of LETTERS)if(G[ch])anchors(ch,ch);
   // letters with the inner dot, each with a dot that fits it
   const need=!want||want.has('\u05BC');
-  if(need)for(const[ch,u]of Object.entries(DAGESH)){let q=G[ch];if(!q)continue;const r=d*.56,room=Math.max(g.H*.028,Math.min(d*.42,g.s*.3)),open=OPEN.includes(ch),look=q=>heart(q.cs,q.w,g.H,r,room,open,ch==='ת'?q.ink+q.W*.16+g.s:null);let h=look(q);if(!h)continue;
+  if(need)for(const[ch,u]of Object.entries(DAGESH)){let q=G[ch];if(!q)continue;const r=d*.56,room=Math.max(g.H*.028,Math.min(d*.42,g.s*.3)),open=OPEN.includes(ch),look=q=>heart(q.solid,q.w,g.H,r,room,open,ch==='ת'?q.ink+q.W*.16+g.s:null);let h=look(q);if(!h)continue;
     // too tight inside: the same letter, drawn wider
-    if(!open&&h.r<r*.9){const o=F.glyph(ch,Math.min(d*2.2,(r-Math.max(h.r,-room))*('שפ'.includes(ch)?4:2.2)+4)),t={cs:merge(o.d,o.x),w:o.w,ink:o.x,W:o.W},k=look(t);if(k&&k.r>h.r){q=t;h=k}}
+    if(!open&&h.r<r*.9){const o=F.glyph(ch,Math.min(d*2.2,(r-Math.max(h.r,-room))*('שפ'.includes(ch)?4:2.2)+4)),t={...finish(o,o.x,st),w:o.w,ink:o.x,W:o.W},k=look(t);if(k&&k.r>h.r){q=t;h=k}}
     if(h.r<d*.16)continue;
     const grow=Math.max(0,-(h.x-h.r-Math.max(6,q.ink*.6))),dot=merge(g.dotAt(h.x+grow,h.y,h.r));
     put(ch+'\u05BC',{cs:[...q.cs.map(c=>map(c,(x,y)=>[x+grow,y])),...dot],w:q.w+grow,u,lig:[ch,'\u05BC'],ink:q.ink});anchors(ch+'\u05BC',ch)}
