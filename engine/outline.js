@@ -24,7 +24,15 @@ function lost(P,cs){const Q=cs.map(c=>flat(c,4)),X=P.flat().map(p=>p[0]),Y=P.fla
 // lines that almost coincide can trip the merge; it is checked, and tried again with the strokes moved by a hair
 const nudge=(d,k)=>d.split('Z').map((t,i)=>t.replace(/-?\d+(\.\d+)?/g,v=>(+v+k*(i%5+1)).toFixed(3))).join('Z');
 // the finished letter: its strokes as one outline, then whatever the style cuts out of it. solid is the letter before the cut
-export function finish(q,dx=0,st={}){const solid=merge(q.d,dx),cut=(q.cut||'')+(st.slit?slits(solid,q,st):'');if(!cut)return{solid,cs:solid};
+const box=(x,y,X,Y)=>`M${f(x)} ${f(y)}L${f(x)} ${f(Y)}L${f(X)} ${f(Y)}L${f(X)} ${f(y)}Z`,op=(cs,d,o)=>{const p=PK.FromSVGString(svgPath(cs)),r=PK.FromSVGString(d);p.op(r,o);const c=p.toCmds();p.delete();r.delete();return tidy(read(c))};
+// the roof of a black mem: nothing sticks out above it, and the dent beside the arm is either clear to see or closed
+function roof(cs,top){if(!top||!cs.length)return cs;let[x,y,X,Y]=bounds(cs);if(Y>top+10)cs=op(cs,box(x-9,top,X+9,Y+9),PK.PathOp.DIFFERENCE);
+  const P=cs.map(c=>flat(c,10));let a=0,b=0,deep=0;for(let q=x+4;q<x+(X-x)*.55;q+=2){let t=-1e9;for(const p of P)for(let i=0,j=p.length-1;i<p.length;j=i++){const[u,v]=p[i],[w,z]=p[j];if(u>q!==w>q)t=Math.max(t,(z-v)*(q-u)/(w-u)+v)}if(t<top-.3){a||=q;b=q;deep=Math.max(deep,top-t)}}
+  return deep>.3&&deep<13?op(cs,box(a-5,top-deep-2,b+5,top),PK.PathOp.UNION):cs}
+// how many pieces lie apart: a letter that should be one piece and is not has a stroke that stops a hair short, so its joints reach deeper
+export const pieces=cs=>{const F=cs.map(c=>flat(c,4));return cs.filter((c,i)=>!F.some((p,j)=>j!==i&&inside(p,(F[i][0][0]+F[i][1][0])/2,(F[i][0][1]+F[i][1][1])/2))).length};
+function whole(q,dx){const a=roof(merge(q.d,dx),q.top);if(!q.mend||pieces(a)<=q.n)return a;for(const k of[3,7,12,18,26,36,48]){const t=merge(q.mend(k).d,dx);if(pieces(t)<=q.n){const u=merge(q.mend(k+3).d,dx);return pieces(u)<=q.n?u:t}}return a}
+export function finish(q,dx=0,st={}){const solid=whole(q,dx),cut=(q.cut||'')+(st.slit?slits(solid,q,st):'');if(!cut)return{solid,cs:solid};
   const a=PK.FromSVGString(svgPath(solid)),b=PK.FromSVGString(st.slit?cut:svgPath(merge(cut,dx)));
   // a lane stays inside: a rim of ink is kept along the whole edge
   if(!st.slit){const e=a.copy();e.stroke({width:q.rim*2,miter_limit:4,join:PK.StrokeJoin.MITER,cap:PK.StrokeCap.BUTT});b.op(e,PK.PathOp.DIFFERENCE);e.delete()}
@@ -43,7 +51,7 @@ function sound(d){let best=unite(d);const P=raw(d);if(P.length<2)return best;let
   if(n>5){const t=chain(d),m=lost(P,t);if(m<n)best=t}return best}
 // crumbs out, and every contour turned the way fonts want it
 function tidy(cs){let o=cs.map(clean).filter(c=>c&&Math.abs(area(c))>12);const fl=o.map(c=>flat(c,4));
-  o=o.map((c,i)=>{let n=0;const[x,y]=(q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2])(fl[i]);fl.forEach((q,j)=>{if(i!==j&&inside(q,x,y))n++});return(area(c)>0)===(n%2===0)?c:turn(c)});return o}
+  o=o.map((c,i)=>{let n=0;const[x,y]=(q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2])(fl[i]);fl.forEach((q,j)=>{if(i!==j&&inside(q,x,y))n++});return(area(c)>0)===(n%2===0)?c:turn(c)});return o.filter(c=>area(c)>0||area(c)<-260)}   // a hole too small to read is closed
 export function merge(d,dx=0,sl=0){if(!d)return[];let o=tidy(sound(d));
   if(dx||sl)o=o.map(c=>map(c,(x,y)=>[x+dx+sl*y,y]));return o}
 export const turn=c=>{const P=[c.s,...c.g.map(end)],o=[];for(let i=c.g.length-1;i>=0;i--){const g=c.g[i],to=P[i];o.push(g.length===6?[g[2],g[3],g[0],g[1],...to]:[...to])}return{s:P[P.length-1],g:o}};

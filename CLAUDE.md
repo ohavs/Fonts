@@ -68,7 +68,7 @@
 אפליקציה שבה מנוע משלנו מצייר פונטים בעברית, עם אנגלית, מספרים, סימנים וניקוד תואמים, ומוציא קבצים מוכנים. אנדרואיד הוא המוצר הראשי; אותו קוד בדיוק רץ גם בדפדפן.
 
 ### מבנה
-- `engine/` המנוע (JS טהור, בלי DOM): `pen.js` קו, `hebrew.js`/`latin.js`/`signs.js`/`marks.js` האותיות, `styles.js` 15 המשפחות והמחוונים, `face.js` מידות, `soft.js` אותיות לפונט עם קצוות עגולים, `outline.js` מיזוג קווי מתאר וחיתוכים (PathKit), `space.js` ריווח ומיקום ניקוד, `font.js` כתיבת TTF/OTF/WOFF2, `pack.js` קבצים להורדה ו־ZIP.
+- `engine/` המנוע (JS טהור, בלי DOM): `pen.js` קו, `hebrew.js`/`latin.js`/`signs.js`/`marks.js` האותיות, `styles.js` 20 המשפחות והמחוונים, `face.js` מידות, `soft.js` אותיות לפונט עם קצוות עגולים, `more.js` גובה אחיד, רוחב קבוע וקו של יד, `outline.js` מיזוג קווי מתאר וחיתוכים (PathKit), `space.js` ריווח ומיקום ניקוד, `font.js` כתיבת TTF/OTF/WOFF2, `pack.js` קבצים להורדה ו־ZIP.
 - `web/` הממשק (Vite, בלי ספריות). המנוע רץ ב־worker. הממשק כתוב בפונט "קו" שלנו (`web/src/ui`).
 - `android/` מעטפת דקה: WebView שמציג את `dist`, שמירה ל־Downloads/Fonts, שיתוף, ועדכון עצמי מ־GitHub Releases.
 - `tools/` בנייה ובדיקות.
