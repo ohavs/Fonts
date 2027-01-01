@@ -14,7 +14,7 @@ await p.click('#type');await rest();await shot('text');await p.click('.tiles [da
 await p.click('#get');await rest(700);await shot('download');
 const down=async(sel)=>{const[d]=await Promise.all([p.waitForEvent('download',{timeout:40000}),p.click(sel)]);const f=await d.path();return[d.suggestedFilename(),readFileSync(f)]};
 ok(await p.getAttribute('.seg [data-all]','aria-pressed')==='true'&&await p.$$eval('.sheet .wts [aria-pressed=mixed]',e=>e.length)===5,'all the weights are chosen from the start');
-{const[nm,by]=await down('.row[data-k=ttf] .main');ok(nm==='Kaved-TTF.zip',`all weights (${nm})`);writeFileSync(join(tmpdir(),'orig.zip'),by)}
+{const[nm,by]=await down('.row[data-k=ttf] .main');ok(nm==='Kaved-TTF.zip',`all weights (${nm})`);writeFileSync(join(tmpdir(),process.pid+'-orig.zip'),by)}
 await p.click('.seg [data-one]');ok((await p.textContent('.seg [data-one]')).includes('רגיל')&&await p.getAttribute('.sheet .wts [data-w="400"]','aria-pressed')==='true','one weight');
 for(const[k,sig]of[['ttf','00010000'],['otf','4f54544f'],['woff2','774f4632']]){const[nm,by]=await down(`.row[data-k=${k}] .main`);ok(nm.endsWith('.'+k)&&by.subarray(0,4).toString('hex')===sig,`${k} file (${nm})`)}
 const[zn,zb]=await down('.row[data-k=all] .main');ok(zn==='Kaved.zip'&&zb.length>2e5,`zip ${zn} ${zb.length}`);await shot('downloaded');
@@ -32,7 +32,7 @@ await p.click('[data-a=undo]');await rest(500);ok(Object.keys((await items())[0]
 await p.click('[data-a=name]');await rest();await p.fill('[data-f=he]','מגדל');await shot('name');await p.keyboard.press('Enter');await rest(500);ok((await items())[0].name==='מגדל'&&(await items())[0].en==='Mgdl','renamed '+(await items())[0].en);
 // what is downloaded from the editor is the edited font itself, in every weight, signed by its owner
 await p.click('.editor [data-a=get]');await rest(700);ok((await p.textContent('.sheet h2'))==='מגדל','the sheet carries the name of the font');await p.click('.sign button');await p.fill('[data-f=owner]','בעל הזכויות');await p.keyboard.press('Enter');await rest(200);ok((await p.textContent('.sign button'))==='© בעל הזכויות','signed');await shot('download-mine');
-{const[nm,by]=await down('.row[data-k=ttf] .main');ok(nm==='Mgdl-TTF.zip',`my font in all weights (${nm})`);writeFileSync(join(tmpdir(),'mine.zip'),by);try{console.log(String(execFileSync('python3',['tools/mine.py',join(tmpdir(),'mine.zip'),join(tmpdir(),'orig.zip'),'Mgdl','מגדל','בעל הזכויות','5'])).trim())}catch(e){ok(0,'my font file: '+(e.stdout||e))}}
+{const[nm,by]=await down('.row[data-k=ttf] .main');ok(nm==='Mgdl-TTF.zip',`my font in all weights (${nm})`);writeFileSync(join(tmpdir(),process.pid+'-mine.zip'),by);try{console.log(String(execFileSync('python3',['tools/mine.py',join(tmpdir(),process.pid+'-mine.zip'),join(tmpdir(),process.pid+'-orig.zip'),'Mgdl','מגדל','בעל הזכויות','5'])).trim())}catch(e){ok(0,'my font file: '+(e.stdout||e))}}
 await p.keyboard.press('Escape');await rest(500);
 await p.evaluate(()=>{const big=document.querySelector('.editor .big');window.bare=0;const look=()=>{if(!big.isConnected)return;if(![...document.fonts].some(f=>f.family.replace(/"/g,'')===big.style.fontFamily.replace(/"/g,'')))window.bare++;requestAnimationFrame(look)};look()});
 await p.goBack();await rest(700);ok(await p.isVisible('#mine .card'),'back button leads to my fonts');ok(await p.evaluate(()=>window.bare)===0,'the word keeps its font while the editor closes');await shot('mine');
