@@ -12,7 +12,7 @@
 - **עדכונים:** "בדיקת עדכונים" בתחתית "שלי"; בדיקה אוטומטית לכל היותר פעם בשעה.
 
 ## סודות (שמות בלבד)
-`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`. הוגדרו על ידי בעל הריפו ב־31.12.2026, יחד עם Pages (Source: GitHub Actions). push ל־`main` מוציא Release ומעלה את גרסת הדפדפן (לא כשהשתנו רק קובצי md; אז: `gh workflow run release.yml`). ‏1.0.7 יצאה ונבדקה (1.1.2027): חתימה, 294 קבצים, והאתר החי https://ohavs.github.io/Fonts/ עם 20 המשפחות.
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`. הוגדרו על ידי בעל הריפו ב־31.12.2026, יחד עם Pages (Source: GitHub Actions). push ל־`main` מוציא Release ומעלה את גרסת הדפדפן (לא כשהשתנו רק קובצי md; אז: `gh workflow run release.yml`). ‏1.0.8 יצאה ונבדקה (1.1.2027): חתימה, 294 קבצים, והאתר החי https://ohavs.github.io/Fonts/ עם 20 המשפחות.
 
 ## לפני מכירה (פתוח)
 - הריפו, Fonts.zip והאתר פתוחים לכולם. להחליט אם לסגור; ריפו פרטי דורש פתרון אחר לעדכון העצמי ולגרסת הדפדפן.
