@@ -1,0 +1,33 @@
+✓ the bridge is there
+Chrome/124.0.6367.219 · 412 · 915 · --h: 8; --st: 51.809525px; --sb: 24.0px;
+✓ the page knows the status bar
+total 780
+-rwxrwx--- 1 u0_a184 media_rw  37948 2027-01-01 09:02 Gavoha-Regular.otf
+-rwxrwx--- 1 u0_a184 media_rw  40576 2027-01-01 09:02 Gavoha-Regular.ttf
+-rwxrwx--- 1 u0_a184 media_rw  15544 2027-01-01 09:02 Gavoha-Regular.woff2
+-rwxrwx--- 1 u0_a184 media_rw 203984 2027-01-01 09:02 Gavoha-TTF.zip
+-rwxrwx--- 1 u0_a184 media_rw 474084 2027-01-01 09:03 Gavoha.zip
+✓ five files in Downloads/Fonts
+/sdcard/Download/Fonts/Gavoha-Regular.ttf: 1 file pulled, 0 skipped. 7.2 MB/s (40576 bytes in 0.005s)
+✓ back closes the sheet
+finger 268 {"touchstart":1,"touchmove":6,"touchend":1}
+✓ a finger 56px into the sheet pulls it closed
+finger 268 {"touchstart":1,"touchmove":6,"touchend":1}
+✓ a finger 200px into the sheet pulls it closed
+✓ name 3 opens its font
+✓ back returns to the names
+✓ name 1 opens its font
+✓ back returns to the names
+✓ one font a screen again
+✓ a finger moves the slider: {"s":0.8,"w":0.41}
+✓ back leads to my fonts
+first word after ms: 4454
+✓ the font is still saved after closing the app
+✓ no network: it says so
+✓ no newer version: it says so
+✓ the new version installed itself, now 2
+✓ a notification offers to open it
+✓ the page runs in 1.0.2
+✓ the saved font came through the update
+✓ no crash 
+all good
