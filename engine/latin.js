@@ -69,7 +69,7 @@ add('z',460,1,1,(g,W)=>[g.S([[0,T(g)],[W,T(g)]]),g.S([[0,g.B],[W,g.B]]),g.S([[W-
 // digits
 add('0',550,2,2,(g,W,X)=>[box(g,g.h,X,g.B,g.C-g.b/2,g.Rc)]);
 add('1',0,0,3,(g,W,X)=>[stem(g,X,0,g.C),g.S([[g.h*.35,g.C*.74],[X,g.C*.93-g.b*.35]],{c0:'v',c1:'v',butt:'1',t:.92})]);LAT['1'][5]=g=>g.s+130*g.w;
-add('2',520,1,1,(g,W,X)=>[g.S([[g.h,g.C*.70],[g.h,g.C-g.b/2,g.Rc],[X,g.C-g.b/2,g.Rc],[X,g.C*.54,g.rc],[dx(g)*1.15,g.b*.6]],{butt:'1'}),g.S([[0,g.B],[W,g.B]])],'C');
+add('2',520,1,1,(g,W,X)=>[g.S([[g.h,g.C*.70],[g.h,g.C-g.b/2,g.Rc],[X,g.C-g.b/2,g.Rc],[X,g.C*.54,g.rc],g.il?[dx(g,W*.7,g.C*.54),0]:[dx(g)*1.15,g.b*.6]],g.il?{butt:'1',c1:'h'}:{butt:'1'}),g.S([[0,g.B],[W,g.B]])],'C');
 add('3',530,1,2,(g,W,X)=>{const m=g.C*.52,x=X-12*g.w;return[g.S([[g.h,g.C*.75],[g.h,g.C-g.b/2,g.Rc],[x,g.C-g.b/2,g.rc],[x,m,g.rc],[W*.34,m]]),g.S([[W*.4,m],[X,m,g.rc],[X,g.B,g.rc],[g.h,g.B,g.Rc],[g.h,g.C*.26]],{butt:'0'})]},'C');
 add('4',570,0,0,(g,W)=>[g.S([[W*.58,g.C],[dx(g),g.C*.25],[W,g.C*.25]],{c0:'h'}),stem(g,W*.75,0,g.C*.52)]);
 add('5',530,2,2,(g,W,X)=>[g.S([[W*.93,g.C-g.b/2],[g.h,g.C-g.b/2],[g.h,g.C*.56],[X,g.C*.56,g.Rc],[X,g.B,g.Rc],[g.h,g.B,g.Rc],[g.h,g.C*.25]])],'C');

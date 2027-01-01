@@ -15,10 +15,18 @@ export function round(P,k){const n=P.length,o=[];
     if(a+b>.5)o.push(k===0?'L'+f(e.x)+' '+f(e.y):'C'+[p.x+u.x*a*(1-k),p.y+u.y*a*(1-k),p.x+w.x*b*(1-k),p.y+w.y*b*(1-k),e.x,e.y].map(f).join(' '))});
   return o.join('')+'Z'}
 export const f=n=>Math.round(n*10)/10;
-// a thin lane along the middle of a stroke, kept away from its free ends
-export function lane(g,pts,o={}){const li=Math.max(9,g.il*g.s),n=pts.length,P=pts.map(p=>[...p]),edge=([ax,ay],[bx,by])=>{const d=Math.hypot(ax-bx,ay-by)||1,ux=(ax-bx)/d,uy=(ay-by)/d;return[Math.hypot(g.s*uy,g.b*ux)*(o.t||1),ux,uy,d]};if(Math.min(g.s,g.b)-li<22)return'';
-  if(!o.closed)for(const[i,j,k]of[[0,1,'0'],[n-1,n-2,'1']]){if((o.butt||'').includes(k))continue;const[th,ux,uy,d]=edge(pts[i],pts[j]),cut=Math.min(d*.8,(th-li)/2*(g.ends||1));P[i][0]-=ux*cut;P[i][1]-=uy*cut}
-  return stroke({...g,s:li,b:li,rt:0,r0:0,ri:0},P.map(([x,y,r=0])=>[x,y,Math.max(0,r-((g.s+g.b)/2-li)/2)]),{closed:o.closed,butt:'01'})}
+// the middle line of a stroke with its corners already rounded, as short straight pieces
+const spine=(p,o,k)=>{const n=p.length,out=[];p.forEach(([x,y,r=0],i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n];if(!r||!o.closed&&(!i||i===n-1))return out.push([x,y]);
+  const go=q=>{const d=Math.hypot(q[0]-x,q[1]-y)||1,l=Math.min(r,d/2);return[(q[0]-x)/d*l,(q[1]-y)/d*l]},u=go(a),w=go(b);for(let j=0;j<=6;j++){const t=j/6,v=1-t,m=v*v*v+3*v*v*t*(1-k),z=t*t*t+3*v*t*t*(1-k);out.push([x+u[0]*m+w[0]*z,y+u[1]*m+w[1]*z])}});if(o.closed)out.push(out[0]);return out};
+// thin lanes along the middle of every stroke. A free end keeps its distance from the edge; an end that runs into another stroke stops exactly on its lane
+export function lanes(g,list){const li=Math.max(9,g.il*g.s);if(Math.min(g.s,g.b)-li<22)return'';const S=list.map(([p,o={}])=>spine(p,o,g.k));
+  return list.map(([pts,o={}],me)=>{const n=pts.length,P=pts.map(p=>[...p]);
+    if(!o.closed)for(const[i,j,k]of[[0,1,'0'],[n-1,n-2,'1']]){const[ax,ay]=pts[i],[bx,by]=pts[j],d=Math.hypot(ax-bx,ay-by)||1,ux=(ax-bx)/d,uy=(ay-by)/d;let m=null;
+      if((o.butt||'').includes(k)){for(let s=0;s<S.length;s++)if(s!==me)for(let c=1;c<S[s].length;c++){const[x,y]=S[s][c-1],vx=S[s][c][0]-x,vy=S[s][c][1]-y,q=ux*vy-uy*vx;if(Math.abs(q)<Math.hypot(vx,vy)*.12)continue;const t=((x-ax)*vy-(y-ay)*vx)/q,z=((x-ax)*uy-(y-ay)*ux)/q;
+          if(z>-.02&&z<1.02&&t<g.s*.3&&t>-Math.min(g.s*1.1,d*.8)&&(m===null||Math.abs(t)<Math.abs(m)))m=t}if(m!==null)m+=li*.3}
+      else m=-Math.min(d*.8,(Math.hypot(g.s*uy,g.b*ux)*(o.t||1)-li)/2);
+      if(m!==null){P[i][0]+=ux*m;P[i][1]+=uy*m}}
+    return stroke({...g,s:li,b:li,rt:0,r0:0,ri:0},P.map(([x,y,r=0])=>[x,y,Math.max(0,r-((g.s+g.b)/2-li)/2)]),{closed:o.closed,butt:'01'})}).join('')}
 export function stroke(g,pts,o={}){const{s,b,rt,k,ri}=g,n=pts.length,P=pts.map(([x,y,r=0])=>({x,y,r}));
   const m=o.closed?n:n-1,seg=[];
   for(let i=0;i<m;i++){const u=U(V(P[i],P[(i+1)%n])),N={x:-u.y,y:u.x},h=Math.hypot(s/2*N.x,b/2*N.y)*(o.t||1);
