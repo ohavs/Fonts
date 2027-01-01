@@ -20,7 +20,8 @@ add('I',0,3,3,(g)=>[g.S([[g.h,0],[g.h,g.C]])]);LAT.I[5]=g=>g.s;
 add('J',460,1,3,(g,W,X)=>[g.S([[X,g.C],[X,g.B,g.Rc],[g.h,g.B,g.Rc],[g.h,g.C*.32]])]);
 add('K',560,3,0,(g,W)=>[g.S([[g.h,0],[g.h,g.C]]),g.S([[W-dx(g,W-g.s,g.C*.62),g.C],[g.h,g.C*.34]],{c0:'h',c1:'v',butt:'1'}),g.S([[W-dx(g)*1.1,0],[W*.42,g.C*.58]],{c0:'h',butt:'1',t:.98})]);
 add('L',460,3,0,(g,W)=>[g.S([[g.h,g.C],[g.h,g.B],[W,g.B]])]);
-add('M',710,3,3,(g,W,X)=>{const w=W/2-dx(g),y=Math.max(g.C*.16,g.h*.86*Math.hypot(1,g.C*.75/w));return[g.S([[g.h,0],[g.h,g.C]]),g.S([[X,0],[X,g.C]]),g.S([[dx(g),g.C],[W/2,y]],{c0:'h',c1:'v',butt:'01',t:.86}),g.S([[W-dx(g),g.C],[W/2,y]],{c0:'h',c1:'v',butt:'01',t:.86})]});
+add('M',710,3,3,(g,W,X)=>{const w=W/2-dx(g),y=Math.max(g.C*.16,g.h*.86*Math.hypot(1,g.C*.75/w));if(g.caps){const o=g.s*.15,z=g.C*.2,e=dx(g,w,g.C-z);return[g.S([[g.h,0],[g.h,g.C]]),g.S([[X,0],[X,g.C]]),g.S([[e,g.C],[W/2-o,z]],{c0:'h',c1:'h',butt:'01',t:.86}),g.S([[W-e,g.C],[W/2+o,z]],{c0:'h',c1:'h',butt:'01',t:.86})]}   // caps only: a flat point, high above the line
+  return[g.S([[g.h,0],[g.h,g.C]]),g.S([[X,0],[X,g.C]]),g.S([[dx(g),g.C],[W/2,y]],{c0:'h',c1:'v',butt:'01',t:.86}),g.S([[W-dx(g),g.C],[W/2,y]],{c0:'h',c1:'v',butt:'01',t:.86})]});
 add('N',600,3,3,(g,W,X)=>[g.S([[g.h,0],[g.h,g.C]]),g.S([[X,0],[X,g.C]]),g.S([[dx(g,W-g.s,g.C),g.C],[W-dx(g,W-g.s,g.C),0]],{c0:'h',c1:'h',butt:'01',t:.96})]);
 add('O',620,2,2,(g,W,X)=>[box(g,g.h,X,g.B,g.C-g.b/2,g.Rc)]);
 add('P',530,3,1,(g,W,X)=>[g.S([[g.h,g.C-g.b/2],[X,g.C-g.b/2,g.rc],[X,g.C*.42,g.rc],[g.h,g.C*.42]],{closed:1}),g.S([[g.h,g.C*.5],[g.h,0]],{butt:'0'})]);
@@ -35,7 +36,7 @@ add('X',580,0,0,(g,W)=>{const e=dx(g,W-g.s,g.C);return[g.S([[e,g.C],[W-e,0]],{c0
 add('Y',570,0,0,(g,W)=>[g.S([[dx(g),g.C],[W/2,g.C*.40],[W/2,0]],{c0:'h'}),g.S([[W-dx(g),g.C],[W/2,g.C*.40]],{c0:'h',butt:'1',c1:'v'})]);
 add('Z',530,1,1,(g,W)=>[g.S([[g.h*.2,g.C-g.b/2],[W,g.C-g.b/2]]),g.S([[0,g.B],[W,g.B]]),g.S([[W-dx(g,W-g.s,g.C),g.C],[dx(g,W-g.s,g.C),0]],{c0:'h',c1:'h',butt:'01'})],'C');
 // lowercase
-const T=g=>g.X-g.b/2;
+export const T=g=>g.X-g.b/2;
 // in heavy weights a round corner barely clears its stem and leaves a tiny step: close it. A deep notch stays.
 const flush=(g,x,dir,y,r=g.Rx)=>{const t=(r-g.s)/r;return t>0&&r*(1-Math.sqrt(1-t*t))<g.X*.05?g.S([[x,y],[x+dir*(r-g.h),y]],{butt:'01'}):''};
 const bowl=(g,W,side)=>{const x=side<0?g.h:W-g.h;return[box(g,g.h,W-g.h,g.B,T(g),g.Rx),flush(g,x,-side,T(g)),flush(g,x,-side,g.B)]};

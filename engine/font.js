@@ -77,8 +77,8 @@ function tables(D,meta,S,cffMode){const{G,order,kern,g}=D,names=['.notdef',...or
   T.head=new W().u32(0x10000,Math.round(meta.version*65536),0,0x5F0F3CF5).u16(0b1011,upm).u32(hi,mac>>>0,hi,mac>>>0).u16(...bb,bold|it<<1,8,2,1,0);
   T.hhea=new W().u32(0x10000).u16(asc,desc,0,Math.max(...adv),Math.min(...lsb),Math.min(...adv.map((a,i)=>a-lsb[i])),bb[2],it?1000:1,it?r(D.F.sl*1000):0,0,0,0,0,0,0,N);
   const av=r(adv.filter(a=>a).reduce((a,b)=>a+b,0)/Math.max(1,adv.filter(a=>a).length)),us=cm.map(c=>c[0]);
-  T['OS/2']=new W().u16(4,av,meta.weight,Math.max(1,Math.min(9,r(5+(g.w-1)*5))),0,r(upm*.65),r(upm*.6),0,r(upm*.075),r(upm*.65),r(upm*.6),0,r(upm*.35),r(g.b*.8*S),r((g.H*.48+g.b*.4)*S),0).u8(2,0,0,0,0,0,0,0,0,0).u32(0x80000803,0x4000000A,0,0).tag('FNTS').u16((bold?32:0)|(it?1:0)|(!bold&&!it&&meta.weight===400?64:0)|128,Math.min(...us),Math.min(0xFFFF,Math.max(...us)),asc,desc,0,Math.max(0,asc),Math.max(0,-desc)).u32(0x21,0).u16(r(g.X*S),r(g.C*S),0,32,3);
-  T.post=new W().u32(0x30000,Math.round(ang*65536)|0).u16(r(-g.H*.2*S),r(Math.max(14,g.b*.7)*S)).u32(0,0,0,0,0);
+  T['OS/2']=new W().u16(4,av,meta.weight,Math.max(1,Math.min(9,r(5+(g.w-1)*5))),0,r(upm*.65),r(upm*.6),0,r(upm*.075),r(upm*.65),r(upm*.6),0,r(upm*.35),r(g.b*.8*S),r((g.H*.48+g.b*.4)*S),0).u8(2,0,0,D.F.cell?9:0,0,0,0,0,0,0).u32(0x80000803,0x4000000A,0,0).tag('FNTS').u16((bold?32:0)|(it?1:0)|(!bold&&!it&&meta.weight===400?64:0)|128,Math.min(...us),Math.min(0xFFFF,Math.max(...us)),asc,desc,0,Math.max(0,asc),Math.max(0,-desc)).u32(0x21,0).u16(r(g.X*S),r(g.C*S),0,32,3);
+  T.post=new W().u32(0x30000,Math.round(ang*65536)|0).u16(r(-g.H*.2*S),r(Math.max(14,g.b*.7)*S)).u32(D.F.cell?1:0,0,0,0,0);
   T.gasp=new W().u16(1,1,0xFFFF,15);if(cffMode)delete T.gasp;
   T.name=nameTable(meta);return{T,upm}}
 const AG={' ':'space','\u05BC':'dagesh'};const gname=n=>AG[n]||(n.length===2&&n[1]==='\u05BC'?gname(n[0])+'dagesh':'uni'+n.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));

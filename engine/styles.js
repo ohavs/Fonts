@@ -1,4 +1,4 @@
-// The fifteen families. s vertical stem, b horizontal bar, w width, R corner, Q round letters, H letter height, sl slant.
+// The twenty families. s vertical stem, b horizontal bar, w width, R corner, Q round letters, H letter height, sl slant.
 // wt: the weights of the family, as a share of the stem (and of the bar when it differs). at: the weight the drawing itself is.
 export const FAMILIES=[
  {id:'gavoha',n:'גבוה',en:'Gavoha',hue:8,at:400,wt:{200:.52,300:.75,400:1,600:1.24,700:1.46},p:{s:94,b:84,w:.54,R:.42,H:640,cap:1.10,x:.84,asc:1.18,desc:.2,d:.7}},
@@ -15,7 +15,12 @@ export const FAMILIES=[
  {id:'karit',n:'כרית',en:'Karit',hue:352,at:700,wt:{300:.44,400:.62,500:.8,700:1,900:1.34},p:{s:134,b:118,w:1,R:.95,Q:.5,k:.5523,rt:1,r0:62,soft:1,H:590,cap:1.14,x:.9,asc:1.24,desc:.3,sp:.86}},
  {id:'metzula',n:'מצולע',en:'Metzula',hue:142,at:800,wt:{400:.5,600:.74,800:1,900:1.16},p:{s:158,b:126,w:.94,R:.40,Q:.33,k:0,H:640,cap:1.06,x:.86,asc:1.18,desc:.22,sp:.72,d:.5}},
  {id:'argaz',n:'ארגז',en:'Argaz',hue:78,at:700,wt:{400:.56,500:.74,700:1,900:1.26},p:{s:148,b:122,w:.90,R:.62,Q:.48,k:.6,H:640,cap:1.08,x:.86,asc:1.18,desc:.24,sp:.84,d:.7,slit:.31}},
- {id:'nativ',n:'נתיב',en:'Nativ',hue:292,at:800,wt:{600:.76,800:1,900:1.16},p:{s:198,b:164,w:1.2,R:.8,Q:.5,k:.58,H:640,cap:1.06,x:.9,asc:1.2,desc:.26,sp:.66,il:.14}}
+ {id:'nativ',n:'נתיב',en:'Nativ',hue:292,at:800,wt:{600:.76,800:1,900:1.16},p:{s:198,b:164,w:1.2,R:.8,Q:.5,k:.58,H:640,cap:1.06,x:.9,asc:1.2,desc:.26,sp:.66,il:.14}},
+ {id:'amud',n:'עמוד',en:'Amud',hue:22,at:600,wt:{300:.50,400:.70,500:.85,600:1,700:1.18,800:1.36},p:{s:106,b:96,w:.50,R:.30,Q:.32,k:.62,H:720,cap:1,x:.84,asc:1,desc:.13,d:.6,sp:.86,caps:1}},
+ {id:'rova',n:'רובע',en:'Rova',hue:250,at:600,wt:{100:.22,200:.40,300:.60,400:.78,500:.90,600:1,700:1.18,800:1.36,900:1.55},p:{s:112,b:97,w:1.06,R:.70,Q:.56,k:.56,H:590,cap:1.18,x:.90,asc:1.24,desc:.29,sp:.86,geo:.07}},
+ {id:'halalit',n:'חללית',en:'Halalit',hue:185,at:500,wt:{300:.54,400:.76,500:1,700:1.42,900:1.95},p:{s:96,b:90,w:1.22,R:.24,Q:.24,k:.64,H:600,cap:1.06,x:.86,asc:1.16,desc:.24,d:.3,sp:.9,sq:'אעצקשטaty0'}},
+ {id:'masof',n:'מסוף',en:'Masof',hue:128,at:400,wt:{300:.72,400:1,500:1.2,600:1.4,700:1.62},p:{s:74,b:70,w:1,R:.44,Q:.46,k:.6,H:580,cap:1.16,x:.9,asc:1.24,desc:.3,mono:.96,sq:'01'}},
+ {id:'gir',n:'גיר',en:'Gir',hue:62,at:700,wt:{300:.42,400:.6,500:.78,700:1,900:1.5},p:{s:104,b:98,w:.80,R:.8,Q:.5,k:.5523,rt:1,r0:50,soft:1,wob:.03,H:620,cap:1.1,x:.88,asc:1.22,desc:.28,sp:.84}}
 ];
 export const WEIGHTS={100:['דק מאוד','Thin'],200:['דק','ExtraLight'],300:['קל','Light'],400:['רגיל','Regular'],500:['בינוני','Medium'],600:['חצי עבה','SemiBold'],700:['עבה','Bold'],800:['עבה מאוד','ExtraBold'],900:['שחור','Black']};
 const byId=Object.fromEntries(FAMILIES.map(f=>[f.id,f]));
@@ -29,7 +34,7 @@ export function style(design,weight){const F=family(design.base),e=design.e||{},
   if(e.H)p.H=(F.p.H||580)*mix(e.H,.84,1.2);
   let s=F.p.s*rs,b=F.p.b*rb;if(e.s){const m=e.s<0?1+(1-.34)*e.s:1+(Math.min(1.9,250/F.p.s)-1)*e.s;s*=m;b*=Math.pow(m,.96)}
   if(e.c){s*=1-e.c*.24;b*=1+e.c*(e.c>0?.5:.42)}
-  p.s=Math.max(14,Math.min(290,s));p.b=Math.max(13,Math.min((p.H||580)*.36,b));
+  if(p.mono)s=Math.min(s,(p.H||580)*p.mono*(.2+.8*p.w)*.205);p.s=Math.max(14,Math.min(290,s));p.b=Math.max(13,Math.min((p.H||580)*.36,b));
   if(e.sp)p.sp=(F.p.sp||1)*mix(e.sp,.2,2.6);
   if(e.sl)p.sl=(F.p.sl||0)+(e.sl<0?.25*e.sl:.27*e.sl);
   p.alt=design.alt||{};return p}

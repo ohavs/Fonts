@@ -19,11 +19,11 @@ export function draw(st,o={}){const F=face(st),{g,sl}=F,G={},order=[],want=o.cha
   const need=!want||want.has('\u05BC');
   if(need)for(const[ch,u]of Object.entries(DAGESH)){let q=G[ch];if(!q)continue;const r=d*.56,room=Math.max(g.H*.028,Math.min(d*.42,g.s*.3)),open=OPEN.includes(ch),look=q=>heart(q.solid,q.w,g.H,r,room,open,ch==='ת'?q.ink+q.W*.16+g.s:null);let h=look(q);if(!h)continue;
     // too tight inside: the same letter, drawn wider
-    if(!open&&h.r<r*.9){const o=F.glyph(ch,Math.min(d*2.2,(r-Math.max(h.r,-room))*('שפ'.includes(ch)?4:2.2)+4)),t={...finish(o,o.x,st),w:o.w,ink:o.x,W:o.W},k=look(t);if(k&&k.r>h.r){q=t;h=k}}
+    if(!open&&!F.cell&&h.r<r*.9){const o=F.glyph(ch,Math.min(d*2.2,(r-Math.max(h.r,-room))*('שפ'.includes(ch)?4:2.2)+4)),t={...finish(o,o.x,st),w:o.w,ink:o.x,W:o.W},k=look(t);if(k&&k.r>h.r){q=t;h=k}}
     if(h.r<d*.16)continue;
-    const grow=Math.max(0,-(h.x-h.r-Math.max(6,q.ink*.6))),dot=merge(g.dotAt(h.x+grow,h.y,h.r));
+    const grow=F.cell?0:Math.max(0,-(h.x-h.r-Math.max(6,q.ink*.6))),dot=merge(g.dotAt(h.x+grow,h.y,h.r));
     put(ch+'\u05BC',{cs:[...q.cs.map(c=>map(c,(x,y)=>[x+grow,y])),...dot],w:q.w+grow,u,lig:[ch,'\u05BC'],ink:q.ink});anchors(ch+'\u05BC',ch)}
-  const kern=[];if(!o.fast){const has=s=>[...s].filter(c=>G[c]),cap=g.H*.20,base={y0:0,cap,pull:.62,max:Math.min(90,g.H*.13)*(.5+.5*Math.min(1,g.w)),min:Math.max(14,Math.min(G['ה'].ink*1.15,g.H*.05))};
+  const kern=[];if(!o.fast&&!F.cell){const has=s=>[...s].filter(c=>G[c]),cap=g.H*.20,base={y0:0,cap,pull:.62,max:Math.min(90,g.H*.13)*(.5+.5*Math.min(1,g.w)),min:Math.max(14,Math.min(G['ה'].ink*1.15,g.H*.05))};
     const heb=[...LETTERS.filter(c=>G[c]),...LETTERS.map(c=>c+'\u05BC').filter(c=>G[c]&&!'וי'.includes(c[0]))];
     kern.push(...kernPairs(G,heb,[['ה','ה'],['ח','ח'],['ם','ה']],{...base,y0:g.D,y1:g.A}).map(([l,r,k])=>({l,r,k,rtl:1})));
     const lat=has('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,-’'),dig=has('0123456789.,-/%');
