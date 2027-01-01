@@ -1,8 +1,8 @@
-"""Is a downloaded zip really the edited font? python3 tools/mine.py <edited zip> <original zip> <English name> <Hebrew name> <owner> <weights>"""
+"""Is a downloaded zip really the edited font? python3 tools/mine.py <edited zip> <original zip> <English name> <Hebrew name> <owner> <brand> <weights>"""
 import sys,io,zipfile
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
-a,b,en,he,own,n=sys.argv[1:7]
+a,b,en,he,own,brand,n=sys.argv[1:8]
 def load(p):
     z=zipfile.ZipFile(p);o={}
     for k in z.namelist():
@@ -17,7 +17,7 @@ for w,(k,f) in A.items():
     N=f['name'];fam=N.getDebugName(16) or N.getDebugName(1)
     if fam!=en:bad.append(f'{w}: name {fam}')
     if not any(r.platformID==3 and r.langID==1037 and r.toUnicode().startswith(he) for r in N.names):bad.append(f'{w}: no Hebrew name')
-    if own not in (N.getDebugName(0) or '') or own not in (N.getDebugName(13) or '') or N.getDebugName(8)!=own:bad.append(f'{w}: owner {N.getDebugName(0)}')
+    if own not in (N.getDebugName(0) or '') or own not in (N.getDebugName(13) or '') or N.getDebugName(9)!=own or N.getDebugName(8)!=brand:bad.append(f'{w}: owner {N.getDebugName(0)}')
     if en in (g['name'].getDebugName(4) or ''):bad.append('the original carries the new name')
 inks=[len(str(ink(f,'ש'))) and ink(f,'ש') for _,f in A.values()]
 if any(inks[i]==inks[j] for i in range(len(inks)) for j in range(i)):bad.append('two weights are the same drawing')

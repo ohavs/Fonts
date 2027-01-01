@@ -1,6 +1,7 @@
 """Checks finished font files: python3 tools/check_fonts.py <folder>. Needs: fonttools brotli opentype-sanitizer uharfbuzz"""
-import sys,glob,os
+import sys,glob,os,re
 from multiprocessing import Pool
+OWNER,BRAND=re.search(r"OWNER='([^']+)',BRAND='([^']+)'",open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../engine/pack.js')).read()).groups()
 def one(p):
     import ots,uharfbuzz as hb
     from fontTools.ttLib import TTFont
@@ -13,6 +14,8 @@ def one(p):
         if t!='GlyphOrder':
             try: f[t]
             except Exception as e: bad.append(f'{t}: {e}')
+    n=f['name'].getDebugName
+    if not re.fullmatch('© \\d{4} '+re.escape(OWNER)+'. All rights reserved.',n(0) or '') or n(8)!=BRAND or n(9)!=OWNER or OWNER not in (n(13) or ''): bad.append(f'not signed: {n(0)} | {n(8)} | {n(9)}')
     gs=f.getGlyphSet();cm=f.getBestCmap()
     for g in f.getGlyphOrder():
         try: gs[g].draw(DecomposingRecordingPen(gs))
